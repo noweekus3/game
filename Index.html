@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#12131a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312131a'/%3E%3Ctext x='20' y='42' font-size='26'%3E%F0%9F%8C%B9%3C/text%3E%3Ctext x='34' y='42' font-size='26'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E" />
+  <title>Девочки против Мальчиков</title>
+  <style>
+    :root {
+      --bg: #0f1017;
+      --surface: #191b26;
+      --pink: #ff2d78;
+      --pink-dark: #b3124d;
+      --blue: #00b4ff;
+      --blue-dark: #0077b6;
+      --text: #ffffff;
+      --muted: #9aa0b4;
+      --gold: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 12px 18px;
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .title span.g { color: var(--pink); }
+    .title span.b { color: var(--blue); }
+
+    .header-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface);
+      color: #fff;
+      font-size: 17px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .score-side {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .score-side.right {
+      text-align: right;
+      align-items: flex-end;
+    }
+
+    .side-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .side-label.g { color: var(--pink); }
+    .side-label.b { color: var(--blue); }
+
+    .side-count {
+      font-size: 28px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .vs-badge {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(255, 209, 102, 0.12);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Wall Push Arena */
+    .arena {
+      position: relative;
+      height: 220px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: #141622;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .zone-girls {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 50%;
+      background: linear-gradient(90deg, rgba(255, 45, 120, 0.42) 0%, rgba(255, 45, 120, 0.18) 100%);
+      transition: width 0.09s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 18px;
+    }
+
+    .zone-boys {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 50%;
+      background: linear-gradient(270deg, rgba(0, 180, 255, 0.42) 0%, rgba(0, 180, 255, 0.18) 100%);
+      transition: width 0.09s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-left: 18px;
+    }
+
+    .pusher-icon {
+      width: 64px;
+      height: 64px;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+      transition: transform 0.08s ease;
+    }
+
+    .pusher-icon.bump-right {
+      transform: translateX(8px) scale(1.1);
+    }
+
+    .pusher-icon.bump-left {
+      transform: translateX(-8px) scale(1.1);
+    }
+
+    /* The Moving Wall */
+    .wall {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 14px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #ffd166 0%, #f4a261 50%, #ffd166 100%);
+      box-shadow: 0 0 20px rgba(255, 209, 102, 0.8), inset 0 0 4px rgba(0, 0, 0, 0.4);
+      z-index: 5;
+      transition: left 0.09s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wall::before {
+      content: "";
+      width: 4px;
+      height: 46px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .pct-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 16, 23, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    /* Floating +1 particles */
+    .float-plus {
+      position: absolute;
+      font-size: 18px;
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 10;
+      animation: floatUp 0.65s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
+    }
+
+    /* Tap Buttons */
+    .tap-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      min-height: 210px;
+    }
+
+    .tap-btn {
+      border: none;
+      border-radius: 20px;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.06s ease, filter 0.1s ease;
+    }
+
+    .tap-btn:active {
+      transform: scale(0.96);
+      filter: brightness(1.12);
+    }
+
+    .tap-btn.girls {
+      background: linear-gradient(160deg, #ff4d8d 0%, var(--pink-dark) 100%);
+      box-shadow: 0 8px 24px rgba(255, 45, 120, 0.35);
+    }
+
+    .tap-btn.boys {
+      background: linear-gradient(160deg, #29c5ff 0%, var(--blue-dark) 100%);
+      box-shadow: 0 8px 24px rgba(0, 180, 255, 0.35);
+    }
+
+    .tap-btn svg {
+      width: 74px;
+      height: 74px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+    }
+
+    .tap-title {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .tap-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    /* Winner Overlay */
+    .winner-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 11, 18, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .winner-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.75); }
+      70% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .winner-card {
+      width: 100%;
+      max-width: 350px;
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      border: 3px solid var(--gold);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .winner-icon {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 10px;
+    }
+
+    .winner-tag {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .winner-title {
+      margin: 8px 0 6px;
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .winner-stats {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .restart-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--gold);
+      color: #141622;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        <span class="g">Девочки</span> vs <span class="b">Мальчики</span>
+      </div>
+      <div class="header-btns">
+        <button class="icon-btn" id="soundBtn" aria-label="Звук">🔊</button>
+        <button class="icon-btn" id="resetBtn" aria-label="Сброс">↻</button>
+      </div>
+    </header>
+
+    <div class="scoreboard">
+      <div class="score-side">
+        <div class="side-label g">🌹 Девочки</div>
+        <div class="side-count" id="girlsCount">0</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="score-side right">
+        <div class="side-label b">Мальчики ⚽</div>
+        <div class="side-count" id="boysCount">0</div>
+      </div>
+    </div>
+
+    <div class="arena" id="arena">
+      <div class="zone-girls" id="zoneGirls">
+        <!-- TikTok-style Rose SVG -->
+        <svg class="pusher-icon" id="rosePusher" viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M40 42 L40 72" stroke="#2ecc71" stroke-width="5" stroke-linecap="round"/>
+          <path d="M40 56 Q27 50 24 58 Q30 64 40 60 Z" fill="#27ae60"/>
+          <path d="M40 50 Q53 44 56 52 Q50 58 40 54 Z" fill="#2ecc71"/>
+          <path d="M24 30 C20 18, 32 10, 40 16 C48 10, 60 18, 56 30 C54 41, 46 46, 40 46 C34 46, 26 41, 24 30 Z" fill="#ff2d78"/>
+          <path d="M29 28 C27 20, 35 16, 40 20 C45 16, 53 20, 51 28 C49 36, 44 40, 40 40 C36 40, 31 36, 29 28 Z" fill="#ff5c97"/>
+          <path d="M35 25 C35 20, 45 20, 45 25 C45 30, 35 30, 35 25 Z" fill="#b3124d"/>
+          <path d="M32 42 L40 47 L48 42 L40 44 Z" fill="#27ae60"/>
+        </svg>
+      </div>
+
+      <div class="zone-boys" id="zoneBoys">
+        <!-- TikTok-style Soccer Ball SVG -->
+        <svg class="pusher-icon" id="ballPusher" viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="28" fill="#ffffff" stroke="#1e2436" stroke-width="3"/>
+          <polygon points="40,26 51,34 47,47 33,47 29,34" fill="#1e2436"/>
+          <polygon points="40,12 48,18 44,24 36,24 32,18" fill="#1e2436"/>
+          <polygon points="65,31 58,39 54,32 58,23 64,25" fill="#1e2436"/>
+          <polygon points="15,31 22,39 26,32 22,23 16,25" fill="#1e2436"/>
+          <polygon points="56,60 47,57 48,50 56,50 61,55" fill="#1e2436"/>
+          <polygon points="24,60 33,57 32,50 24,50 19,55" fill="#1e2436"/>
+          <path d="M40 24 L40 26 M51 34 L54 32 M29 34 L26 32 M47 47 L48 50 M33 47 L32 50" stroke="#1e2436" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+      <div class="wall" id="wall"></div>
+      <div class="pct-pill" id="pctPill">50% • 50%</div>
+    </div>
+
+    <div class="tap-grid">
+      <button class="tap-btn girls" id="btnGirls">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M40 42 L40 72" stroke="#2ecc71" stroke-width="5" stroke-linecap="round"/>
+          <path d="M40 56 Q27 50 24 58 Q30 64 40 60 Z" fill="#27ae60"/>
+          <path d="M40 50 Q53 44 56 52 Q50 58 40 54 Z" fill="#2ecc71"/>
+          <path d="M24 30 C20 18, 32 10, 40 16 C48 10, 60 18, 56 30 C54 41, 46 46, 40 46 C34 46, 26 41, 24 30 Z" fill="#ff2d78" stroke="#fff" stroke-width="2"/>
+          <path d="M29 28 C27 20, 35 16, 40 20 C45 16, 53 20, 51 28 C49 36, 44 40, 40 40 C36 40, 31 36, 29 28 Z" fill="#ff7aa8"/>
+          <path d="M35 25 C35 20, 45 20, 45 25 C45 30, 35 30, 35 25 Z" fill="#b3124d"/>
+        </svg>
+        <div class="tap-title">ДЕВОЧКИ</div>
+        <div class="tap-sub">Толкай розой!</div>
+      </button>
+
+      <button class="tap-btn boys" id="btnBoys">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="28" fill="#ffffff" stroke="#1e2436" stroke-width="3"/>
+          <polygon points="40,26 51,34 47,47 33,47 29,34" fill="#1e2436"/>
+          <polygon points="40,12 48,18 44,24 36,24 32,18" fill="#1e2436"/>
+          <polygon points="65,31 58,39 54,32 58,23 64,25" fill="#1e2436"/>
+          <polygon points="15,31 22,39 26,32 22,23 16,25" fill="#1e2436"/>
+          <polygon points="56,60 47,57 48,50 56,50 61,55" fill="#1e2436"/>
+          <polygon points="24,60 33,57 32,50 24,50 19,55" fill="#1e2436"/>
+          <path d="M40 24 L40 26 M51 34 L54 32 M29 34 L26 32 M47 47 L48 50 M33 47 L32 50" stroke="#1e2436" stroke-width="2.5"/>
+        </svg>
+        <div class="tap-title">МАЛЬЧИКИ</div>
+        <div class="tap-sub">Толкай мячом!</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="winner-backdrop" id="winnerOverlay">
+    <div class="winner-card">
+      <div class="winner-icon" id="winnerIcon"></div>
+      <div class="winner-tag">Победа!</div>
+      <div class="winner-title" id="winnerTitle">Победили!</div>
+      <div class="winner-stats" id="winnerStats"></div>
+      <button class="restart-btn" id="winnerRestartBtn">↻ Новый раунд</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STEP = 2.5; // % wall shift per tap (20 net taps to win from center)
+      const state = {
+        girls: 0,
+        boys: 0,
+        wallPos: 50, // 0 = boys pushed all the way (boys win), 100 = girls pushed all the way (girls win)
+        finished: false,
+        muted: false
+      };
+
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (state.muted) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTapSound(isGirls) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(isGirls ? 540 : 320, now);
+        osc.frequency.exponentialRampToValueAtTime(isGirls ? 720 : 210, now + 0.07);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      }
+
+      function playWinSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const t = ctx.currentTime + i * 0.1;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.26);
+        });
+      }
+
+      const girlsCountEl = document.getElementById("girlsCount");
+      const boysCountEl = document.getElementById("boysCount");
+      const zoneGirls = document.getElementById("zoneGirls");
+      const zoneBoys = document.getElementById("zoneBoys");
+      const wall = document.getElementById("wall");
+      const pctPill = document.getElementById("pctPill");
+      const arena = document.getElementById("arena");
+      const rosePusher = document.getElementById("rosePusher");
+      const ballPusher = document.getElementById("ballPusher");
+      const btnGirls = document.getElementById("btnGirls");
+      const btnBoys = document.getElementById("btnBoys");
+      const soundBtn = document.getElementById("soundBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const winnerOverlay = document.getElementById("winnerOverlay");
+      const winnerIcon = document.getElementById("winnerIcon");
+      const winnerTitle = document.getElementById("winnerTitle");
+      const winnerStats = document.getElementById("winnerStats");
+      const winnerRestartBtn = document.getElementById("winnerRestartBtn");
+
+      function spawnFloat(text, color, side) {
+        const el = document.createElement("div");
+        el.className = "float-plus";
+        el.textContent = text;
+        el.style.color = color;
+        const basePct = side === "girls"
+          ? Math.max(8, state.wallPos - 12)
+          : Math.min(92, state.wallPos + 12);
+        el.style.left = `calc(${basePct}% + ${(Math.random() - 0.5) * 26}px)`;
+        el.style.top = `${55 + Math.random() * 60}px`;
+        arena.appendChild(el);
+        setTimeout(() => el.remove(), 660);
+      }
+
+      function updateUI() {
+        girlsCountEl.textContent = String(state.girls);
+        boysCountEl.textContent = String(state.boys);
+        zoneGirls.style.width = `${state.wallPos}%`;
+        zoneBoys.style.width = `${100 - state.wallPos}%`;
+        wall.style.left = `${state.wallPos}%`;
+        const gPct = Math.round(state.wallPos);
+        const bPct = 100 - gPct;
+        pctPill.textContent = `🌹 ${gPct}% • ${bPct}% ⚽`;
+      }
+
+      function checkWin() {
+        if (state.wallPos >= 100) {
+          finishGame("girls");
+        } else if (state.wallPos <= 0) {
+          finishGame("boys");
+        }
+      }
+
+      function finishGame(winner) {
+        state.finished = true;
+        playWinSound();
+        if (winner === "girls") {
+          winnerIcon.innerHTML = rosePusher.outerHTML.replace('class="pusher-icon"', 'width="82" height="82"');
+          winnerTitle.textContent = "Победили Девочки!";
+          winnerTitle.style.color = "#ff2d78";
+        } else {
+          winnerIcon.innerHTML = ballPusher.outerHTML.replace('class="pusher-icon"', 'width="82" height="82"');
+          winnerTitle.textContent = "Победили Мальчики!";
+          winnerTitle.style.color = "#00b4ff";
+        }
+        winnerStats.textContent = `Касания — 🌹 Девочки: ${state.girls} | ⚽ Мальчики: ${state.boys}`;
+        winnerOverlay.classList.add("open");
+      }
+
+      function pushGirls() {
+        if (state.finished) return;
+        state.girls += 1;
+        state.wallPos = Math.min(100, state.wallPos + STEP);
+        playTapSound(true);
+        rosePusher.classList.add("bump-right");
+        setTimeout(() => rosePusher.classList.remove("bump-right"), 80);
+        spawnFloat("+1 🌹", "#ff5c97", "girls");
+        updateUI();
+        checkWin();
+      }
+
+      function pushBoys() {
+        if (state.finished) return;
+        state.boys += 1;
+        state.wallPos = Math.max(0, state.wallPos - STEP);
+        playTapSound(false);
+        ballPusher.classList.add("bump-left");
+        setTimeout(() => ballPusher.classList.remove("bump-left"), 80);
+        spawnFloat("+1 ⚽", "#29c5ff", "boys");
+        updateUI();
+        checkWin();
+      }
+
+      function resetGame() {
+        state.girls = 0;
+        state.boys = 0;
+        state.wallPos = 50;
+        state.finished = false;
+        winnerOverlay.classList.remove("open");
+        updateUI();
+      }
+
+      btnGirls.addEventListener("click", pushGirls);
+      btnBoys.addEventListener("click", pushBoys);
+      resetBtn.addEventListener("click", resetGame);
+      winnerRestartBtn.addEventListener("click", resetGame);
+
+      soundBtn.addEventListener("click", () => {
+        state.muted = !state.muted;
+        soundBtn.textContent = state.muted ? "🔇" : "🔊";
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
